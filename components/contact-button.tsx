@@ -1,21 +1,11 @@
 import Link from "next/link";
 
 type ContactButtonProps = {
-  /** Target route. Defaults to the contact page. */
   href?: string;
-  /** Marks the link as the current page for assistive tech. */
   active?: boolean;
-  /** The light variant adds a hairline border for cream backgrounds. */
   variant?: "dark" | "light";
 };
 
-/**
- * Navbar "Contact" burst button.
- *
- * The base styles live in `globals.css` (`.contact-fill`): the white pill and
- * the expanding black burst are painted as one background image so the
- * rounded clip can never reveal a white sliver at the edges.
- */
 export function ContactButton({
   href = "/contact",
   active = false,

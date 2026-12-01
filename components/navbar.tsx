@@ -46,6 +46,7 @@ export function Navbar({ variant = "dark" }: NavbarProps) {
   return (
     <header
       ref={headerRef}
+      data-navbar={light ? "light" : "dark"}
       className={
         light
           ? "relative z-30 bg-transparent font-(family-name:--font-montserrat) text-[#1f1f1f]"

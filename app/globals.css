@@ -26,6 +26,25 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
+/* Keyboard focus: one white ring with a soft glow. Chrome on Windows otherwise
+   draws its default two-tone ring in the system accent colour (red + white). */
+:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  box-shadow:
+    0 0 0 4px rgba(255, 255, 255, 0.16),
+    0 0 16px 4px rgba(255, 255, 255, 0.28);
+}
+
+/* The cream blog pages need the same ring in ink so it stays visible. */
+[data-navbar="light"] :focus-visible,
+.blog-content :focus-visible {
+  outline-color: #1f1f1f;
+  box-shadow:
+    0 0 0 4px rgba(31, 31, 31, 0.12),
+    0 0 16px 4px rgba(31, 31, 31, 0.2);
+}
+
 /* Markdown article body. The reference post uses a 1.2em body with a 1.75
    line-height and a 25px gap between top-level blocks. */
 .blog-content {
@@ -212,7 +231,8 @@ body {
 /* Navbar "Contact" burst fill.
    Painted as the element's own background instead of a scaled child element,
    so the rounded overflow clip can never leave a white sliver at the pill's
-   left/right edges. The radius grows from the dot at 24px (px-5 + dot radius). */
+   left/right edges. The radius grows from the dot at 25px (1px border + px-5
+   + dot radius). */
 @property --contact-fill {
   syntax: "<length>";
   inherits: false;
@@ -226,17 +246,21 @@ body {
      never reveal a separate white layer. */
   --contact-fill: 4px;
   background-image: radial-gradient(
-    circle var(--contact-fill) at 24px 50%,
+    circle var(--contact-fill) at 25px 50%,
     #000 100%,
     #fff 100%
   );
+  /* Paint from the outer edge of the 1px border. With the default padding-box
+     origin the border strip repeats the gradient's edge column, which shows up
+     as a white line down the left side until the burst reaches the far edge. */
+  background-origin: border-box;
+  background-repeat: no-repeat;
   transition: --contact-fill 300ms ease-out;
 }
 
 .contact-fill:hover,
 .contact-fill:focus-visible {
-  /* 160px = the original demo's 8px dot scaled 40x (radius). */
-  --contact-fill: 160px;
+  --contact-fill: 200px;
 }
 
 @media (prefers-reduced-motion: reduce) {
