@@ -25,6 +25,7 @@ import { SplitText } from "gsap/SplitText";
 import { Loader } from "@/components/loader";
 import { ContactButton } from "@/components/contact-button";
 import { InteractiveFooter } from "@/components/interactive-footer";
+import { didLandOnHome } from "@/components/route-transition";
 import { TextMask } from "@/components/text-mask";
 import { projects } from "@/lib/projects";
 
@@ -52,9 +53,9 @@ gsap.registerPlugin(
   SplitText,
 );
 
-// Module scope survives client-side route changes, so the loader and intro
-// reveal only play when the home page is first mounted. A full reload resets
-// this and shows the loader again, which is expected.
+// Module scope survives client-side route changes. Combined with the app's
+// entry route, this makes the loader and intro play only on a direct visit to
+// the home page; a full reload resets it, which is expected.
 let hasPlayedIntro = false;
 
 type CanvasPathPoint = { x: number; y: number };
@@ -258,7 +259,7 @@ export default function Home() {
   const TECH_CURVE_END_PERCENT = 100;
   const TECH_CURVE_SCRUB = 0.6;
 
-  const [skipIntro] = useState(hasPlayedIntro);
+  const [skipIntro] = useState(hasPlayedIntro || !didLandOnHome());
   const [isLoaderVisible, setIsLoaderVisible] = useState(!skipIntro);
   const [fontsReady, setFontsReady] = useState(false);
   const [gradientReady, setGradientReady] = useState(false);
@@ -706,8 +707,9 @@ export default function Home() {
       return;
     }
 
-    // Returning to the home page from another route should feel instant:
-    // skip the loader and the intro reveal, leaving the page visible as-is.
+    // Arriving at the home page through client-side navigation (even the first
+    // time this app instance) skips the loader and intro reveal; the route
+    // transition covers the change instead.
     if (skipIntro) {
       setIsLoaderVisible(false);
       return;

@@ -48,7 +48,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   }
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#f7f6f2] font-(family-name:--font-geist-sans) text-[#1f1f1f]">
+    <div className="min-h-screen overflow-x-clip bg-[#fafafa] font-(family-name:--font-geist-sans) text-[#1f1f1f]">
       <Navbar variant="light" />
       <BlogPost post={post} />
     </div>

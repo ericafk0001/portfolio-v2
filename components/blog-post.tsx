@@ -224,7 +224,7 @@ export function BlogPost({ post }: { post: BlogPostData }) {
         <div ref={smoothContentRef} id="blog-smooth-content">
           <main
             ref={rootRef}
-            className="relative mt-[8vh] flex w-full flex-col items-center bg-[#f7f6f2] pb-24 pt-28 font-(family-name:--font-geist-sans) text-[#1f1f1f] md:pb-50"
+            className="relative mt-[8vh] flex w-full flex-col items-center bg-[#fafafa] pb-24 pt-28 font-(family-name:--font-geist-sans) text-[#1f1f1f] md:pb-50"
           >
             <noscript>
               <style>{`
@@ -274,7 +274,7 @@ export function BlogPost({ post }: { post: BlogPostData }) {
                     <span
                       key={tag}
                       data-blog-pill
-                      className="rounded-sm bg-[#ffffff] px-3 py-1.75 font-(family-name:--font-montserrat) text-[0.9rem] leading-[1.2] text-[#1f1f1f] shadow-[0_0px_14px_rgba(0,0,0,0.35)]"
+                      className="rounded-sm bg-[#fafafa] px-3 py-1.75 font-(family-name:--font-montserrat) text-[0.9rem] leading-[1.2] text-[#1f1f1f] shadow-[0_0px_14px_rgba(0,0,0,0.35)]"
                       style={{ opacity: 0, transform: "translateY(25px)" }}
                     >
                       {tag}
@@ -315,7 +315,7 @@ export function BlogPost({ post }: { post: BlogPostData }) {
             <div className="mt-15 flex w-full justify-center">
               <Link
                 href="/blog"
-                className="group relative flex h-12.5 w-42.5 items-center justify-center overflow-hidden rounded-full border-2 border-[#1f1f1f] bg-[#f7f6f2]/75 text-[#1f1f1f] backdrop-blur-[10px] transition-colors duration-300 ease-out hover:text-[#f7f6f2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1f1f1f] md:w-58.75"
+                className="group relative flex h-12.5 w-42.5 items-center justify-center overflow-hidden rounded-full border-2 border-[#1f1f1f] bg-[#fafafa]/75 text-[#1f1f1f] backdrop-blur-[10px] transition-colors duration-300 ease-out hover:text-[#fafafa] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1f1f1f] md:w-58.75"
               >
                 <span
                   aria-hidden="true"

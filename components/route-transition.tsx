@@ -9,11 +9,38 @@ import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 gsap.registerPlugin(DrawSVGPlugin);
 
 const OVERLAY_FADE_DURATION = 0.2;
+/** Returning to the home page skips the loader, so the wipe takes longer. */
+const HOME_DRAW_DURATION = 1.2;
 const DRAW_DURATION = 0.6;
+/** Keep the completed wipe on screen briefly before fading the overlay. */
+const OVERLAY_HOLD_DURATION = 0.4;
 const NAVIGATION_FALLBACK = 3000;
 
-const WIPE_COLOR = "#f1f1f1";
-const WIPE_EDGE_COLOR = "#1f1f1f";
+/** The pathname the app was opened on. This module is loaded by the root
+ *  layout on every page, so the value survives client-side navigation. */
+const entryPathname =
+  typeof window === "undefined" ? "/" : window.location.pathname;
+
+/** True when the app was opened directly on the home page rather than arriving
+ *  there through a client-side navigation. */
+export function didLandOnHome() {
+  return entryPathname === "/";
+}
+
+/** The wipe takes the opposite tone of the page it covers so it stays visible
+ *  while it draws. Leaving a light blog post therefore uses ink, while every
+ *  dark page uses alabaster. Both paths share one color, so there is no outline. */
+const WIPE_ON_DARK = "#fafafa";
+const WIPE_ON_LIGHT = "#1f1f1f";
+
+/** Blog posts are the only light-themed routes (see `app/blog/[slug]`); the
+ *  `/blog` index is still dark. */
+function getWipeColor(pathname: string) {
+  return pathname.startsWith("/blog/") && pathname !== "/blog/"
+    ? WIPE_ON_LIGHT
+    : WIPE_ON_DARK;
+}
+
 const WIPE_STROKE = 2;
 const WIPE_EDGE_STROKE = 4;
 const WIPE_FILL_STROKE = 300;
@@ -32,6 +59,7 @@ export function RouteTransition() {
   const transitioningRef = useRef(false);
   const leaveTimelineRef = useRef<gsap.core.Timeline | null>(null);
   const enterTimelineRef = useRef<gsap.core.Timeline | null>(null);
+  const drawDurationRef = useRef(DRAW_DURATION);
   const fallbackRef = useRef<number | null>(null);
 
   const resetOverlay = useCallback(() => {
@@ -45,7 +73,10 @@ export function RouteTransition() {
     const edgePath = edgePathRef.current;
 
     if (path && edgePath) {
-      gsap.set([path, edgePath], { drawSVG: "0%" });
+      gsap.set([path, edgePath], {
+        drawSVG: "0%",
+        stroke: WIPE_ON_DARK,
+      });
       gsap.set(path, { strokeWidth: WIPE_STROKE });
       gsap.set(edgePath, { strokeWidth: WIPE_EDGE_STROKE });
     }
@@ -71,6 +102,8 @@ export function RouteTransition() {
     leaveTimelineRef.current?.kill();
     enterTimelineRef.current?.kill();
 
+    const drawDuration = drawDurationRef.current;
+
     const timeline = gsap.timeline({ onComplete: resetOverlay });
     enterTimelineRef.current = timeline;
 
@@ -79,7 +112,7 @@ export function RouteTransition() {
         [edgePath, path],
         {
           drawSVG: "100% 100%",
-          duration: DRAW_DURATION,
+          duration: drawDuration,
           ease: "power2.inOut",
         },
         0,
@@ -88,7 +121,7 @@ export function RouteTransition() {
         edgePath,
         {
           strokeWidth: WIPE_EDGE_STROKE,
-          duration: DRAW_DURATION,
+          duration: drawDuration,
           ease: "power2.inOut",
         },
         0,
@@ -97,7 +130,7 @@ export function RouteTransition() {
         path,
         {
           strokeWidth: WIPE_STROKE,
-          duration: DRAW_DURATION,
+          duration: drawDuration,
           ease: "power2.inOut",
         },
         0,
@@ -109,7 +142,7 @@ export function RouteTransition() {
           duration: OVERLAY_FADE_DURATION,
           ease: "power2.inOut",
         },
-        1,
+        drawDuration + OVERLAY_HOLD_DURATION,
       );
   }, [resetOverlay]);
 
@@ -191,6 +224,17 @@ export function RouteTransition() {
 
       enterTimelineRef.current?.kill();
 
+      const wipeColor = getWipeColor(window.location.pathname);
+      if (pathRef.current && edgePathRef.current) {
+        gsap.set([pathRef.current, edgePathRef.current], {
+          stroke: wipeColor,
+        });
+      }
+
+      const drawDuration =
+        url.pathname === "/" ? HOME_DRAW_DURATION : DRAW_DURATION;
+      drawDurationRef.current = drawDuration;
+
       const timeline = gsap.timeline({
         onComplete: () => {
           router.push(`${url.pathname}${url.search}${url.hash}`);
@@ -208,7 +252,7 @@ export function RouteTransition() {
           [edgePathRef.current, pathRef.current],
           {
             drawSVG: "100%",
-            duration: DRAW_DURATION,
+            duration: drawDuration,
             ease: "power2.inOut",
           },
           0,
@@ -217,7 +261,7 @@ export function RouteTransition() {
           edgePathRef.current,
           {
             strokeWidth: WIPE_FILL_EDGE_STROKE,
-            duration: DRAW_DURATION,
+            duration: drawDuration,
             ease: "power2.inOut",
           },
           0,
@@ -226,7 +270,7 @@ export function RouteTransition() {
           pathRef.current,
           {
             strokeWidth: WIPE_FILL_STROKE,
-            duration: DRAW_DURATION,
+            duration: drawDuration,
             ease: "power2.inOut",
           },
           0,
@@ -277,7 +321,7 @@ export function RouteTransition() {
         <path
           ref={edgePathRef}
           d={SVG_PATH}
-          stroke={WIPE_EDGE_COLOR}
+          stroke={WIPE_ON_DARK}
           strokeWidth={WIPE_EDGE_STROKE}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -285,7 +329,7 @@ export function RouteTransition() {
         <path
           ref={pathRef}
           d={SVG_PATH}
-          stroke={WIPE_COLOR}
+          stroke={WIPE_ON_DARK}
           strokeWidth={WIPE_STROKE}
           strokeLinecap="round"
           strokeLinejoin="round"

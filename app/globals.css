@@ -134,7 +134,7 @@ body {
 }
 
 .blog-content a:hover {
-  color: #f7f6f2;
+  color: #fafafa;
 }
 
 .blog-content a:hover::after {
@@ -164,7 +164,7 @@ body {
   border-radius: 8px;
   background-color: #1f1f1f;
   padding: 1.25em;
-  color: #f7f6f2;
+  color: #fafafa;
   font-size: 0.8em;
   line-height: 1.7;
 }
@@ -242,13 +242,14 @@ body {
 .contact-fill {
   /* 4px = the resting dot's radius, so the gradient always paints (Firefox
      renders a 0px gradient inconsistently). No background-color is used: the
-     white and black both come from this one image, so the rounded clip can
-     never reveal a separate white layer. */
+     light and black tones both come from this one image, so the rounded clip
+     can never reveal a separate layer. */
   --contact-fill: 4px;
+  --contact-fill-base: #fff;
   background-image: radial-gradient(
     circle var(--contact-fill) at 25px 50%,
     #000 100%,
-    #fff 100%
+    var(--contact-fill-base) 100%
   );
   /* Paint from the outer edge of the 1px border. With the default padding-box
      origin the border strip repeats the gradient's edge column, which shows up
@@ -256,6 +257,12 @@ body {
   background-origin: border-box;
   background-repeat: no-repeat;
   transition: --contact-fill 300ms ease-out;
+}
+
+/* The light navbar sits on the alabaster blog pages, so its pill uses the same
+   alabaster instead of pure white. */
+[data-navbar="light"] .contact-fill {
+  --contact-fill-base: #fafafa;
 }
 
 .contact-fill:hover,
