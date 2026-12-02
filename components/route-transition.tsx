@@ -1,29 +1,118 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 import { gsap } from "gsap";
+import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 
-const FADE_IN_DURATION = 0.3;
-const FADE_OUT_DURATION = 0.45;
+gsap.registerPlugin(DrawSVGPlugin);
+
+const OVERLAY_FADE_DURATION = 0.2;
+const DRAW_DURATION = 0.6;
 const NAVIGATION_FALLBACK = 3000;
 
-/**
- * Fades to black before client-side navigation and fades back in when the new
- * route commits. Listening in the capture phase lets us stop Next's <Link>
- * navigation (Next bails when `defaultPrevented` is set) so the overlay can
- * finish covering the screen first.
- */
+const WIPE_COLOR = "#f1f1f1";
+const WIPE_EDGE_COLOR = "#1f1f1f";
+const WIPE_STROKE = 2;
+const WIPE_EDGE_STROKE = 4;
+const WIPE_FILL_STROKE = 300;
+const WIPE_FILL_EDGE_STROKE = WIPE_FILL_STROKE + WIPE_EDGE_STROKE - WIPE_STROKE;
+
+const SVG_PATH =
+  "M13.4746 291.27C13.4746 291.27 100.646 -18.6724 255.617 16.8418C410.588 52.356 61.0296 431.197 233.017 546.326C431.659 679.299 444.494 21.0125 652.73 100.784C860.967 180.556 468.663 430.709 617.216 546.326C765.769 661.944 819.097 48.2722 988.501 120.156C1174.21 198.957 809.424 543.841 988.501 636.726C1189.37 740.915 1301.67 149.213 1301.67 149.213";
+
 export function RouteTransition() {
   const router = useRouter();
   const pathname = usePathname();
 
   const overlayRef = useRef<HTMLDivElement | null>(null);
+  const pathRef = useRef<SVGPathElement | null>(null);
+  const edgePathRef = useRef<SVGPathElement | null>(null);
   const transitioningRef = useRef(false);
+  const leaveTimelineRef = useRef<gsap.core.Timeline | null>(null);
+  const enterTimelineRef = useRef<gsap.core.Timeline | null>(null);
   const fallbackRef = useRef<number | null>(null);
 
-  // Reveal the new page once the route actually changes.
+  const resetOverlay = useCallback(() => {
+    const overlay = overlayRef.current;
+    if (overlay) {
+      gsap.set(overlay, { autoAlpha: 0 });
+      overlay.style.pointerEvents = "none";
+    }
+
+    const path = pathRef.current;
+    const edgePath = edgePathRef.current;
+
+    if (path && edgePath) {
+      gsap.set([path, edgePath], { drawSVG: "0%" });
+      gsap.set(path, { strokeWidth: WIPE_STROKE });
+      gsap.set(edgePath, { strokeWidth: WIPE_EDGE_STROKE });
+    }
+  }, []);
+
+  useEffect(() => {
+    resetOverlay();
+
+    return () => {
+      leaveTimelineRef.current?.kill();
+      enterTimelineRef.current?.kill();
+    };
+  }, [resetOverlay]);
+
+  const runEnter = useCallback(() => {
+    const overlay = overlayRef.current;
+    const path = pathRef.current;
+    const edgePath = edgePathRef.current;
+    if (!overlay || !path || !edgePath) {
+      return;
+    }
+
+    leaveTimelineRef.current?.kill();
+    enterTimelineRef.current?.kill();
+
+    const timeline = gsap.timeline({ onComplete: resetOverlay });
+    enterTimelineRef.current = timeline;
+
+    timeline
+      .to(
+        [edgePath, path],
+        {
+          drawSVG: "100% 100%",
+          duration: DRAW_DURATION,
+          ease: "power2.inOut",
+        },
+        0,
+      )
+      .to(
+        edgePath,
+        {
+          strokeWidth: WIPE_EDGE_STROKE,
+          duration: DRAW_DURATION,
+          ease: "power2.inOut",
+        },
+        0,
+      )
+      .to(
+        path,
+        {
+          strokeWidth: WIPE_STROKE,
+          duration: DRAW_DURATION,
+          ease: "power2.inOut",
+        },
+        0,
+      )
+      .to(
+        overlay,
+        {
+          autoAlpha: 0,
+          duration: OVERLAY_FADE_DURATION,
+          ease: "power2.inOut",
+        },
+        1,
+      );
+  }, [resetOverlay]);
+
   useEffect(() => {
     if (!transitioningRef.current) {
       return;
@@ -36,21 +125,8 @@ export function RouteTransition() {
       fallbackRef.current = null;
     }
 
-    const overlay = overlayRef.current;
-    if (!overlay) {
-      return;
-    }
-
-    gsap.to(overlay, {
-      autoAlpha: 0,
-      duration: FADE_OUT_DURATION,
-      ease: "power2.out",
-      delay: 0.05,
-      onComplete: () => {
-        overlay.style.pointerEvents = "none";
-      },
-    });
-  }, [pathname]);
+    runEnter();
+  }, [pathname, runEnter]);
 
   useEffect(() => {
     const handleClick = (event: MouseEvent) => {
@@ -58,12 +134,7 @@ export function RouteTransition() {
         return;
       }
 
-      if (
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey
-      ) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
         return;
       }
 
@@ -105,7 +176,6 @@ export function RouteTransition() {
         return;
       }
 
-      // Same route: let the browser / Next handle anchors, scroll, and queries.
       if (url.pathname === window.location.pathname) {
         return;
       }
@@ -119,21 +189,53 @@ export function RouteTransition() {
       transitioningRef.current = true;
       overlay.style.pointerEvents = "auto";
 
-      gsap.killTweensOf(overlay);
-      gsap.to(overlay, {
-        autoAlpha: 1,
-        duration: FADE_IN_DURATION,
-        ease: "power2.inOut",
+      enterTimelineRef.current?.kill();
+
+      const timeline = gsap.timeline({
         onComplete: () => {
           router.push(`${url.pathname}${url.search}${url.hash}`);
         },
       });
+      leaveTimelineRef.current = timeline;
+
+      timeline
+        .to(overlay, {
+          autoAlpha: 1,
+          duration: OVERLAY_FADE_DURATION,
+          ease: "power2.inOut",
+        })
+        .to(
+          [edgePathRef.current, pathRef.current],
+          {
+            drawSVG: "100%",
+            duration: DRAW_DURATION,
+            ease: "power2.inOut",
+          },
+          0,
+        )
+        .to(
+          edgePathRef.current,
+          {
+            strokeWidth: WIPE_FILL_EDGE_STROKE,
+            duration: DRAW_DURATION,
+            ease: "power2.inOut",
+          },
+          0,
+        )
+        .to(
+          pathRef.current,
+          {
+            strokeWidth: WIPE_FILL_STROKE,
+            duration: DRAW_DURATION,
+            ease: "power2.inOut",
+          },
+          0,
+        );
 
       if (fallbackRef.current !== null) {
         window.clearTimeout(fallbackRef.current);
       }
 
-      // If navigation never completes, don't leave the screen black.
       fallbackRef.current = window.setTimeout(() => {
         fallbackRef.current = null;
 
@@ -142,15 +244,7 @@ export function RouteTransition() {
         }
 
         transitioningRef.current = false;
-
-        gsap.to(overlay, {
-          autoAlpha: 0,
-          duration: FADE_OUT_DURATION,
-          ease: "power2.out",
-          onComplete: () => {
-            overlay.style.pointerEvents = "none";
-          },
-        });
+        runEnter();
       }, NAVIGATION_FALLBACK);
     };
 
@@ -163,14 +257,40 @@ export function RouteTransition() {
         window.clearTimeout(fallbackRef.current);
       }
     };
-  }, [router]);
+  }, [router, runEnter]);
 
   return (
     <div
       ref={overlayRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-180 bg-black opacity-0"
-      style={{ visibility: "hidden" }}
-    />
+      className="pointer-events-none fixed inset-0 z-180 flex items-center justify-center opacity-0"
+    >
+      <svg
+        width="100%"
+        height="100%"
+        viewBox="0 0 1316 664"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        preserveAspectRatio="xMidYMid slice"
+        className="h-full w-full scale-[1.3]"
+      >
+        <path
+          ref={edgePathRef}
+          d={SVG_PATH}
+          stroke={WIPE_EDGE_COLOR}
+          strokeWidth={WIPE_EDGE_STROKE}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          ref={pathRef}
+          d={SVG_PATH}
+          stroke={WIPE_COLOR}
+          strokeWidth={WIPE_STROKE}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </div>
   );
 }
