@@ -9,6 +9,7 @@ import { gsap } from "gsap";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+import { BlogPostStats } from "@/components/blog-post-stats";
 import { formatPostDate, formatPostReadTime } from "@/lib/blog-format";
 import type { BlogPost as BlogPostData } from "@/lib/blog-types";
 
@@ -311,6 +312,8 @@ export function BlogPost({ post }: { post: BlogPostData }) {
               dangerouslySetInnerHTML={{ __html: post.content }}
               style={{ opacity: 0, transform: "translateY(25px)" }}
             />
+
+            <BlogPostStats key={post.slug} slug={post.slug} />
 
             <div className="mt-15 flex w-full justify-center">
               <Link

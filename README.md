@@ -8,6 +8,16 @@ A website to showcase my work and a little about myself! Built with [Next](https
 [Montserrat](https://fonts.google.com/specimen/Montserrat)
 [Boldonse](https://fonts.google.com/specimen/Boldonse?preview.script=Latn)
 
+## Blog likes and views
+
+Counters are shared by all visitors and stored in Supabase.
+
+1. Create a Supabase project and run `supabase/migrations/20261206000000_blog_post_unique_views.sql` in the SQL editor.
+2. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key (`sb_publishable_...`, found under **Settings → API Keys**).
+3. Restart the dev server.
+
+Without the env vars the counters are hidden and the site builds normally.
+
 ## Deployment
 
 ```bash

@@ -9,32 +9,21 @@ import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 gsap.registerPlugin(DrawSVGPlugin);
 
 const OVERLAY_FADE_DURATION = 0.2;
-/** Returning to the home page skips the loader, so the wipe takes longer. */
 const HOME_DRAW_DURATION = 1.2;
 const DRAW_DURATION = 0.6;
-/** Keep the completed wipe on screen briefly before fading the overlay. */
 const OVERLAY_HOLD_DURATION = 0.4;
 const NAVIGATION_FALLBACK = 3000;
 
-/** The pathname the app was opened on. This module is loaded by the root
- *  layout on every page, so the value survives client-side navigation. */
 const entryPathname =
   typeof window === "undefined" ? "/" : window.location.pathname;
 
-/** True when the app was opened directly on the home page rather than arriving
- *  there through a client-side navigation. */
 export function didLandOnHome() {
   return entryPathname === "/";
 }
 
-/** The wipe takes the opposite tone of the page it covers so it stays visible
- *  while it draws. Leaving a light blog post therefore uses ink, while every
- *  dark page uses alabaster. Both paths share one color, so there is no outline. */
 const WIPE_ON_DARK = "#fafafa";
 const WIPE_ON_LIGHT = "#1f1f1f";
 
-/** Blog posts are the only light-themed routes (see `app/blog/[slug]`); the
- *  `/blog` index is still dark. */
 function getWipeColor(pathname: string) {
   return pathname.startsWith("/blog/") && pathname !== "/blog/"
     ? WIPE_ON_LIGHT
