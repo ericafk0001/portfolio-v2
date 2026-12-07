@@ -25,7 +25,7 @@ function ContactForm() {
   return (
     <div className="min-h-screen bg-[#000000] px-6 py-16 text-[#FAFAFA] sm:px-10 lg:px-16">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-10">
-        <h1 className="font-(family-name:--font-montserrat) text-6xl font-semibold tracking-tight text-[#FAFAFA] sm:text-[8rem] lg:text-[10rem]">
+        <h1 className="font-(family-name:--font-montserrat) text-[clamp(3.75rem,12vw,10rem)] font-semibold tracking-tight text-[#FAFAFA]">
           Let&apos;s Talk!
         </h1>
 

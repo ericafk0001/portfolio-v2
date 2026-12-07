@@ -19,7 +19,7 @@ const PANEL_BG = "#141414";
 /** Show the trigger once the page header has scrolled away. */
 const SCROLL_THRESHOLD = 160;
 /** Below this width the trigger is always visible (the inline nav is hidden). */
-const MOBILE_QUERY = "(max-width: 767.98px)";
+const MOBILE_QUERY = "(max-width: 1023.98px)";
 /** Routes without a top navbar should always expose the trigger. */
 const ALWAYS_VISIBLE_ROUTES = new Set(["/contact"]);
 

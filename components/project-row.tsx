@@ -199,12 +199,12 @@ export function ProjectRow({ project }: { project: Project }) {
         aria-label={`${project.title} — ${project.time}`}
         className="flex focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
       >
-        <div className="grid w-full grid-cols-12 items-center gap-x-6 pt-6 md:pt-10">
-          <h2 className="relative col-span-10 font-(family-name:--font-montserrat) overflow-hidden text-[24px] font-medium leading-[1.1] tracking-[-0.03em] text-zinc-100 md:col-span-6 md:text-6xl">
+        <div className="grid w-full grid-cols-12 items-center gap-x-6 pt-6 lg:pt-10">
+          <h2 className="relative col-span-10 font-(family-name:--font-montserrat) overflow-hidden text-[24px] font-medium leading-[1.1] tracking-[-0.03em] text-zinc-100 lg:col-span-6 lg:text-6xl">
             <RollTitle text={project.title} />
           </h2>
 
-          <div className="col-span-4 hidden text-[24px] leading-[1.4] text-zinc-100 md:block">
+          <div className="col-span-4 hidden text-[24px] leading-[1.4] text-zinc-100 lg:block">
             <div ref={tagsRef} data-project-tags>
               <ul>
                 {project.tags.map((tag, index) => (
@@ -219,7 +219,7 @@ export function ProjectRow({ project }: { project: Project }) {
             </div>
           </div>
 
-          <div className="relative col-span-2 hidden text-right text-2xl leading-[1.4] text-zinc-100 md:block">
+          <div className="relative col-span-2 hidden text-right text-2xl leading-[1.4] text-zinc-100 lg:block">
             <span
               ref={categoryRef}
               data-project-category
@@ -239,13 +239,13 @@ export function ProjectRow({ project }: { project: Project }) {
             </span>
           </div>
 
-          <div className="col-span-2 row-span-2 flex items-center justify-end self-stretch md:hidden">
+          <div className="col-span-2 row-span-2 flex items-center justify-end self-stretch lg:hidden">
             <span className="block h-full text-zinc-100 [&>svg]:h-full [&>svg]:w-auto">
               <ArrowIcon />
             </span>
           </div>
 
-          <div className="col-span-10 mt-2.5 flex items-center text-[13px] leading-[1.4] text-zinc-100 md:hidden">
+          <div className="col-span-10 mt-2.5 flex items-center text-[13px] leading-[1.4] text-zinc-100 lg:hidden">
             <span className="whitespace-nowrap text-zinc-100">
               {project.time}
             </span>
@@ -265,7 +265,7 @@ export function ProjectRow({ project }: { project: Project }) {
           <div
             ref={underlineRef}
             data-project-underline
-            className="col-span-full mt-5 h-1 bg-zinc-100 md:mt-9.5"
+            className="col-span-full mt-5 h-1 bg-zinc-100 lg:mt-9.5"
             style={{ transform: "scaleY(0.5)", transformOrigin: "bottom" }}
           />
         </div>

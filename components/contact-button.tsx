@@ -17,7 +17,7 @@ export function ContactButton({
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`contact-fill group relative hidden cursor-pointer items-center gap-3 overflow-hidden rounded-[100px] border px-5 py-2.5 text-xs font-semibold tracking-[0.18em] text-zinc-900 md:inline-flex ${
+      className={`contact-fill group relative hidden cursor-pointer items-center gap-3 overflow-hidden rounded-[100px] border px-5 py-2.5 text-xs font-semibold tracking-[0.18em] text-zinc-900 lg:inline-flex ${
         light
           ? "border-black/15 shadow-[0_0px_24px_rgba(0,0,0,0.3)]"
           : "border-transparent"

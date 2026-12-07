@@ -197,21 +197,21 @@ export function BlogRow({ post }: { post: BlogPostMeta }) {
         aria-label={`${post.title} — ${formatPostReadTime(post.readTime)}`}
         className="flex focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
       >
-        <div className="grid w-full grid-cols-12 items-center gap-x-4 pt-4.5 md:gap-x-6 md:pt-5.5">
-          <h2 className="relative col-span-9 font-(family-name:--font-montserrat) text-[18px] font-medium leading-tight tracking-[-0.03em] text-zinc-100 md:col-span-9 md:text-[clamp(1.25rem,1.8vw,2rem)] md:leading-[1.15] lg:col-span-7">
+        <div className="grid w-full grid-cols-12 items-center gap-x-4 pt-4.5 lg:gap-x-6 lg:pt-5.5">
+          <h2 className="relative col-span-9 font-(family-name:--font-montserrat) text-[18px] font-medium leading-tight tracking-[-0.03em] text-zinc-100 lg:col-span-7 lg:text-[clamp(1.25rem,1.8vw,2rem)] lg:leading-[1.15]">
             <span className="sr-only">{post.title}</span>
-            <span aria-hidden="true" className="block md:hidden">
+            <span aria-hidden="true" className="block lg:hidden">
               {post.title}
             </span>
             <span
               aria-hidden="true"
-              className="hidden overflow-hidden md:block"
+              className="hidden overflow-hidden lg:block"
             >
               <RollTitle text={post.title} />
             </span>
           </h2>
 
-          <div className="col-span-3 row-span-2 flex items-center justify-end self-stretch md:hidden">
+          <div className="col-span-3 row-span-2 flex items-center justify-end self-stretch lg:hidden">
             <span className="block h-full text-zinc-100 [&>svg]:h-full [&>svg]:w-auto">
               <ArrowIcon />
             </span>
@@ -232,7 +232,7 @@ export function BlogRow({ post }: { post: BlogPostMeta }) {
             </div>
           </div>
 
-          <div className="relative col-span-3 hidden text-right text-[16px] leading-[1.4] text-zinc-100 md:block lg:col-span-2">
+          <div className="relative col-span-3 hidden text-right text-[16px] leading-[1.4] text-zinc-100 lg:block lg:col-span-2">
             <span ref={timeRef} data-blog-time className="inline-block">
               {formatPostReadTime(post.readTime)}
             </span>
@@ -248,7 +248,7 @@ export function BlogRow({ post }: { post: BlogPostMeta }) {
             </span>
           </div>
 
-          <div className="col-span-9 mt-2 flex flex-wrap items-center text-[11px] uppercase leading-[1.4] tracking-[0.12em] text-zinc-100 md:hidden">
+          <div className="col-span-9 mt-2 flex flex-wrap items-center text-[11px] uppercase leading-[1.4] tracking-[0.12em] text-zinc-100 lg:hidden">
             <span>{formatPostReadTime(post.readTime)}</span>
             <span className="mx-[0.6em] text-zinc-600">•</span>
             <ul>
@@ -266,7 +266,7 @@ export function BlogRow({ post }: { post: BlogPostMeta }) {
           <div
             ref={underlineRef}
             data-blog-underline
-            className="col-span-full mt-3.5 h-0.5 bg-zinc-100 md:mt-4"
+            className="col-span-full mt-3.5 h-0.5 bg-zinc-100 lg:mt-4"
             style={{ transform: "scaleY(0.5)", transformOrigin: "bottom" }}
           />
         </div>
