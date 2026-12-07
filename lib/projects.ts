@@ -23,14 +23,13 @@ export const projects: Project[] = [
     time: "Minecraft Mod",
   },
   {
-    title: "Anime identifier",
-    period: "Nov 2024 - Nov 2024",
-    description:
-      "An image recognition tool that identifies anime from a single frame or screenshot.",
-    href: "https://github.com/ericafk0001/anime-identifier",
-    image: "/images/anime.png",
-    tags: ["Python", "Computer Vision", "API"],
-    time: "Web App",
+    title: "FTC DECODE Robot",
+    period: "October 2025 - February 2026",
+    description: "A robot designed for the 25-26 DECODE FIRST Tech Challenge.",
+    href: "https://github.com/RoboGriffins8730/FtcRobotController",
+    image: "/images/IMG_3656.jpg",
+    tags: ["Java", "Robotics", "PIDF Control"],
+    time: "Robot",
   },
   {
     title: "PocketDoc",
