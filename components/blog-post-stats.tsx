@@ -19,14 +19,10 @@ function readLiked(slug: string) {
 function writeLiked(slug: string, liked: boolean) {
   try {
     window.localStorage.setItem(`blog-liked:${slug}`, String(liked));
-  } catch {
-    // Storage can be unavailable in private browsing; the counter still works.
-  }
+  } catch {}
 }
 
 function getVisitorId() {
-  // shortcut: anonymous visitors are identified by a localStorage UUID, so
-  // clearing storage or switching browsers counts as a new visitor.
   try {
     const stored = window.localStorage.getItem("blog-visitor-id");
     if (stored) return stored;
@@ -39,7 +35,6 @@ function getVisitorId() {
   }
 }
 
-// RPCs that return a composite can come back as one object or a row array.
 function pickStats(data: unknown): Stats | null {
   const row = (Array.isArray(data) ? data[0] : data) as
     | { views?: number | string; likes?: number | string }
@@ -55,6 +50,7 @@ export function BlogPostStats({ slug }: { slug: string }) {
   const [stats, setStats] = useState<Stats | null>(null);
   const [liked, setLiked] = useState(false);
   const [pending, setPending] = useState(false);
+  const [pop, setPop] = useState(0);
   const viewedSlugRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -76,13 +72,24 @@ export function BlogPostStats({ slug }: { slug: string }) {
   if (!supabase) return null;
 
   const toggleLike = async () => {
-    if (!supabase || pending || !stats) return;
+    if (!supabase || pending) return;
 
     const nextLiked = !liked;
-    setPending(true);
+    const previousLiked = liked;
+    const previousStats = stats;
 
-    // shortcut: the one-like-per-browser guard lives in localStorage, so a
-    // determined visitor can like again. Move to a visitor table if it matters.
+    setPending(true);
+    setLiked(nextLiked);
+    setPop((count) => count + 1);
+    writeLiked(slug, nextLiked);
+
+    if (stats) {
+      setStats({
+        ...stats,
+        likes: Math.max(stats.likes + (nextLiked ? 1 : -1), 0),
+      });
+    }
+
     const { data } = await supabase.rpc("set_blog_like", {
       post_slug: slug,
       liked: nextLiked,
@@ -91,8 +98,10 @@ export function BlogPostStats({ slug }: { slug: string }) {
 
     if (next) {
       setStats(next);
-      setLiked(nextLiked);
-      writeLiked(slug, nextLiked);
+    } else {
+      setLiked(previousLiked);
+      setStats(previousStats);
+      writeLiked(slug, previousLiked);
     }
 
     setPending(false);
@@ -100,7 +109,7 @@ export function BlogPostStats({ slug }: { slug: string }) {
 
   return (
     <div className="mt-10 flex w-[88%] max-w-170 items-center justify-between border-t border-[#1f1f1f]/15 pt-6 font-(family-name:--font-montserrat)">
-      <p className="flex items-center gap-2 text-[0.9rem] text-[#949690]">
+      <p className="flex items-center gap-2 text-[0.9rem] text-[#949690] transition-colors duration-300 hover:text-[#1f1f1f]">
         <IoEyeOutline aria-hidden="true" className="text-[1.1rem]" />
         <span>{stats ? stats.views.toLocaleString() : "—"}</span>
         <span>{stats?.views === 1 ? "view" : "views"}</span>
@@ -113,11 +122,19 @@ export function BlogPostStats({ slug }: { slug: string }) {
         aria-label={liked ? "Unlike this post" : "Like this post"}
         className="flex items-center gap-2 rounded-full border border-[#1f1f1f]/20 px-4 py-2 text-[0.9rem] text-[#1f1f1f] transition-colors duration-300 hover:border-[#1f1f1f]"
       >
-        {liked ? (
-          <IoHeart aria-hidden="true" className="text-[1.1rem]" />
-        ) : (
-          <IoHeartOutline aria-hidden="true" className="text-[1.1rem]" />
-        )}
+        <span
+          key={pop}
+          className={pop > 0 ? "blog-heart-pop inline-flex" : "inline-flex"}
+        >
+          {liked ? (
+            <IoHeart
+              aria-hidden="true"
+              className="text-[1.1rem] text-red-500"
+            />
+          ) : (
+            <IoHeartOutline aria-hidden="true" className="text-[1.1rem]" />
+          )}
+        </span>
         <span>{stats ? stats.likes.toLocaleString() : "—"}</span>
       </button>
     </div>

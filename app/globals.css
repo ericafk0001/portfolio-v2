@@ -345,3 +345,25 @@ body {
     animation: none;
   }
 }
+
+@keyframes blog-heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.blog-heart-pop {
+  animation: blog-heart-pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blog-heart-pop {
+    animation: none;
+  }
+}
