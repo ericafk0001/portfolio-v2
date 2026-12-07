@@ -239,13 +239,13 @@ export function ProjectRow({ project }: { project: Project }) {
             </span>
           </div>
 
-          <div className="col-span-2 flex justify-end md:hidden">
-            <span className="w-4 translate-y-0.5 text-zinc-100">
+          <div className="col-span-2 row-span-2 flex items-center justify-end self-stretch md:hidden">
+            <span className="block h-full text-zinc-100 [&>svg]:h-full [&>svg]:w-auto">
               <ArrowIcon />
             </span>
           </div>
 
-          <div className="col-span-full mt-2.5 flex items-center text-[13px] leading-[1.4] text-zinc-100 md:hidden">
+          <div className="col-span-10 mt-2.5 flex items-center text-[13px] leading-[1.4] text-zinc-100 md:hidden">
             <span className="whitespace-nowrap text-zinc-100">
               {project.time}
             </span>

@@ -211,8 +211,8 @@ export function BlogRow({ post }: { post: BlogPostMeta }) {
             </span>
           </h2>
 
-          <div className="col-span-3 flex justify-end md:hidden">
-            <span className="block w-3.5 translate-y-px text-zinc-100">
+          <div className="col-span-3 row-span-2 flex items-center justify-end self-stretch md:hidden">
+            <span className="block h-full text-zinc-100 [&>svg]:h-full [&>svg]:w-auto">
               <ArrowIcon />
             </span>
           </div>
@@ -248,7 +248,7 @@ export function BlogRow({ post }: { post: BlogPostMeta }) {
             </span>
           </div>
 
-          <div className="col-span-full mt-2 flex flex-wrap items-center text-[11px] uppercase leading-[1.4] tracking-[0.12em] text-zinc-100 md:hidden">
+          <div className="col-span-9 mt-2 flex flex-wrap items-center text-[11px] uppercase leading-[1.4] tracking-[0.12em] text-zinc-100 md:hidden">
             <span>{formatPostReadTime(post.readTime)}</span>
             <span className="mx-[0.6em] text-zinc-600">•</span>
             <ul>
