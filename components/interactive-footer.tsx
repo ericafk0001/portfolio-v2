@@ -19,7 +19,7 @@ import {
   IoArrowUpOutline,
 } from "react-icons/io5";
 
-import { useRouter } from "next/navigation";
+import { DotMatrixWordmark } from "@/components/dot-matrix-wordmark";
 
 const contactEmail = "contactericlin@gmail.com";
 
@@ -395,85 +395,14 @@ function VersionHistoryModal({
 
 export function InteractiveFooter() {
   const footerRef = useRef<HTMLDivElement>(null);
-  const lettersRef = useRef<HTMLSpanElement[]>([]);
-  const activeTimeoutsRef = useRef<Map<number, NodeJS.Timeout>>(new Map());
   const [localTime, setLocalTime] = useState(() => new Date());
-
-  useEffect(() => {
-    if (!footerRef.current) return;
-
-    const activeTimeouts = activeTimeoutsRef.current;
-    const letters = Array.from(
-      footerRef.current.querySelectorAll<HTMLSpanElement>(
-        "[data-contact-letter]",
-      ),
-    );
-
-    lettersRef.current = letters;
-
-    gsap.set(letters, {
-      scaleY: 1,
-      transformOrigin: "50% 95%",
-      willChange: "transform",
-    });
-
-    // Hover effects only make sense on devices with a real pointer. On touch
-    // screens a tap fires mouseenter without a matching mouseleave, which
-    // leaves letters stuck in the squashed state.
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      return () => {
-        activeTimeouts.forEach((timeout) => clearTimeout(timeout));
-        activeTimeouts.clear();
-      };
-    }
-
-    letters.forEach((letter, index) => {
-      const handleMouseEnter = () => {
-        const existingTimeout = activeTimeouts.get(index);
-        if (existingTimeout) {
-          clearTimeout(existingTimeout);
-          activeTimeouts.delete(index);
-        }
-
-        gsap.to(letter, {
-          scaleY: 0.75,
-          duration: 0.3,
-          ease: "power2.out",
-        });
-      };
-
-      const handleMouseLeave = () => {
-        const existingTimeout = activeTimeouts.get(index);
-        if (existingTimeout) {
-          clearTimeout(existingTimeout);
-        }
-
-        const timeout = setTimeout(() => {
-          gsap.to(letter, {
-            scaleY: 1,
-            duration: 0.4,
-            ease: "power2.out",
-          });
-          activeTimeouts.delete(index);
-        }, 67);
-
-        activeTimeouts.set(index, timeout);
-      };
-
-      letter.addEventListener("mouseenter", handleMouseEnter);
-      letter.addEventListener("mouseleave", handleMouseLeave);
-
-      return () => {
-        letter.removeEventListener("mouseenter", handleMouseEnter);
-        letter.removeEventListener("mouseleave", handleMouseLeave);
-      };
-    });
-
-    return () => {
-      activeTimeouts.forEach((timeout) => clearTimeout(timeout));
-      activeTimeouts.clear();
-    };
-  }, []);
+  // The clock is inherently client-only; gate it until after hydration so the
+  // server-rendered minute can never differ from the client's first render.
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
 
   useEffect(() => {
     const updateLocalTime = () => {
@@ -515,8 +444,6 @@ export function InteractiveFooter() {
     day: "numeric",
     timeZone: "America/New_York",
   }).format(localTime);
-
-  const router = useRouter();
 
   const handleBackToTop = () => {
     const smoother = ScrollSmoother.get();
@@ -615,8 +542,16 @@ export function InteractiveFooter() {
             Local Time
           </p>
           <p className="text-2xl text-white sm:text-4xl">
-            {localDateText},&nbsp;
-            {localTimeText}
+            {mounted ? (
+              <>
+                {localDateText},&nbsp;
+                {localTimeText}
+              </>
+            ) : (
+              <span className="invisible" aria-hidden="true">
+                -- --, --:-- --
+              </span>
+            )}
           </p>
         </div>
 
@@ -638,22 +573,8 @@ export function InteractiveFooter() {
         </div>
       </div>
 
-      <div className="relative z-10 flex w-full items-center justify-center overflow-visible pb-14 lg:pb-[clamp(0.75rem,2vh,2rem)]">
-        <h1 className="contact-heading w-full max-w-none text-center text-[clamp(4.5rem,20.5vw,40rem)] leading-[0.78] font-bold tracking-[-0.02em] whitespace-nowrap text-white select-none drop-shadow-[0_0_10px_rgba(255,255,255,0.6)] sm:-ml-8">
-          {Array.from("CONTACT").map((letter, index) => (
-            <span
-              onClick={() => router.push("/contact")}
-              key={index}
-              data-contact-letter
-              className={`inline-block cursor-pointer font-(family-name:--font-geist-sans)`}
-              style={{
-                display: "inline-block",
-              }}
-            >
-              {letter}
-            </span>
-          ))}
-        </h1>
+      <div className="relative z-10 w-full px-3 pb-14 text-white sm:px-5 lg:pb-[clamp(1rem,3vh,2.5rem)]">
+        <DotMatrixWordmark />
       </div>
 
       <div className="pointer-events-none absolute bottom-0 right-1 z-20 h-24 w-56 sm:right-4">
@@ -677,15 +598,25 @@ export function InteractiveFooter() {
       />
 
       <style jsx global>{`
-        .contact-heading {
-          transform: scaleY(1.3);
-          transform-origin: center bottom;
+        .dot-wordmark__dot {
+          color: #fff;
         }
 
-        @media (min-width: 640px) {
-          .contact-heading {
-            transform: scaleY(1.6);
-          }
+        .dot-wordmark__ring {
+          stroke: #fff;
+          stroke-opacity: 0.55;
+        }
+
+        .dot-wordmark__dot.is-base-filled .dot-wordmark__ring {
+          stroke-opacity: 1;
+        }
+
+        .dot-wordmark__disc {
+          fill-opacity: 0;
+        }
+
+        .dot-wordmark__dot.is-base-filled .dot-wordmark__disc {
+          fill-opacity: 1;
         }
 
         @keyframes twinkle {

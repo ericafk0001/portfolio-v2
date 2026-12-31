@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+<head>
+<style>
+  html, body { margin: 0; background: #010208; color: #fff; }
+  .wrap { padding: 80px 20px 56px; background: radial-gradient(circle at top, rgba(255,255,255,0.15), transparent 60%); }
+  .dot-wordmark { display: block; width: 100%; height: auto; overflow: visible; }
+  .dot-wordmark__dot { color: #fff; }
+  .dot-wordmark__disc {
+    transform: scaleX(0);
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    transition: transform 220ms cubic-bezier(0.34, 1.4, 0.64, 1), opacity 120ms ease-out;
+  }
+  .dot-wordmark__dot.is-filled .dot-wordmark__disc { transform: scaleX(1); opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap"><a id="link" href="/contact" style="display:block;color:#fff"><svg id="svg" class="dot-wordmark"></svg></a></div>
+<script>
+const ROWS = [
+  "....#####..........######........###.....###...###########.....####..........#####......###########",
+  "..#########.......#########.....#####....###...###########....#####........#########....###########",
+  ".###########.....###########....#####....###...###########....#####.......###########...###########",
+  ".####...####....####....####....######...###......####........######......####...####.......###....",
+  "####.....###....###......###....######...###......####.......###.###.....####.....###.......###....",
+  "####............###......####...#######..###......####.......###.###.....####...............###....",
+  "###.............###......####...########.###......####......####.####....####...............###....",
+  "###.............###......####...####.###.###......####......###...###....####...............###....",
+  "####............###......####...####.#######......####......##########...####...............###....",
+  "####.....###....###......###....####..######......####.....###########...####.....###.......###....",
+  ".####...####....####....####....####...#####......####.....###########....####...####.......###....",
+  ".##########......##########.....####...#####......####.....###.....####...###########.......###....",
+  "..#########.......#########.....####....####......####....####.....####....#########........###....",
+  "....#####...........#####........###.....###.......###....###.......###......#####..........###....",
+];
+const rows = ROWS.length, cols = ROWS[0].length, CELL=20, R=4.6, SW=2.0;
+const svg = document.getElementById('svg');
+svg.setAttribute('viewBox', `0 0 ${cols*CELL} ${rows*CELL}`);
+svg.setAttribute('width', cols*CELL);
+svg.setAttribute('height', rows*CELL);
+function isFilled(col,row){ let v = Math.imul(col+1,374761393)+Math.imul(row+1,668265263); v = Math.imul(v^(v>>>13),1274126177); v ^= v>>>16; return ((v>>>0)%1000)/1000 < 0.5; }
+const ns='http://www.w3.org/2000/svg';
+const map = new Map();
+for (let r=0;r<rows;r++) for (let c=0;c<cols;c++) if (ROWS[r][c]==='#') {
+  const id=r*cols+c; map.set(id,true);
+  const g=document.createElementNS(ns,'g');
+  g.setAttribute('data-dot',id); g.setAttribute('transform',`translate(${(c+0.5)*CELL} ${(r+0.5)*CELL})`);
+  g.setAttribute('class','dot-wordmark__dot'+(isFilled(c,r)?' is-filled':''));
+  const ring=document.createElementNS(ns,'circle'); ring.setAttribute('r',R); ring.setAttribute('fill','none'); ring.setAttribute('stroke','currentColor'); ring.setAttribute('stroke-width',SW); g.appendChild(ring);
+  const disc=document.createElementNS(ns,'circle'); disc.setAttribute('r',R); disc.setAttribute('fill','currentColor'); disc.setAttribute('class','dot-wordmark__disc'); g.appendChild(disc);
+  svg.appendChild(g);
+}
+let active=null;
+const vbw=cols*CELL, vbh=rows*CELL;
+svg.addEventListener('pointermove', (e)=>{
+  const rect=svg.getBoundingClientRect(); const x=(e.clientX-rect.left)/rect.width*vbw; const y=(e.clientY-rect.top)/rect.height*vbh;
+  const col=Math.floor(x/CELL), row=Math.floor(y/CELL); const id=row*cols+col;
+  if(!map.has(id)){active=null;return;}
+  if(Math.hypot(x-(col+0.5)*CELL,y-(row+0.5)*CELL)>CELL*0.56){active=null;return;}
+  if(active===id)return; active=id;
+  svg.querySelector(`[data-dot="${id}"]`).classList.toggle('is-filled');
+});
+const firstFilled=svg.querySelector('.is-filled'); const d=firstFilled.getAttribute('transform').match(/translate\(([\d.]+) ([\d.]+)\)/);
+window.dotTest = { count: svg.querySelectorAll('.dot-wordmark__dot').length, firstFilledDot: firstFilled.dataset.dot, firstFilledPos: d && d.slice(1) };
+</script>
+</body>
+</html>

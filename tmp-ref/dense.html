@@ -1,0 +1,62 @@
+<!doctype html>
+<html>
+<head>
+<style>
+@font-face { font-family: GeistLocal; src: url(./geist.woff2) format("woff2"); font-weight: 100 900; }
+html, body { margin: 0; background: #010208; color: #fff; }
+.wrap { padding: 70px 20px 56px; background: radial-gradient(circle at top, rgba(255,255,255,0.15), transparent 60%); }
+.dot-wordmark { display: block; width: 100%; height: auto; overflow: visible; }
+.dot-wordmark__dot { color: #fff; }
+.dot-wordmark__disc {
+  transform: scaleX(0);
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  transition: transform 220ms cubic-bezier(0.34, 1.4, 0.64, 1), opacity 120ms ease-out;
+}
+.dot-wordmark__dot.is-filled .dot-wordmark__disc { transform: scaleX(1); opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap"><a href="/contact" style="display:block;color:#fff"><svg id="svg" class="dot-wordmark"></svg></a></div>
+<script>
+const CELL = 20, MAX_R = 4.2, MAX_SW = 1.8;
+function isFilled(col,row){ let v = Math.imul(col+1,374761393)+Math.imul(row+1,668265263); v = Math.imul(v^(v>>>13),1274126177); v ^= v>>>16; return ((v>>>0)%1000)/1000 < 0.5; }
+window.renderDense = async function({ rows = 28, spacing = 18, threshold = 0.16, solidTier = 4 }) {
+  await document.fonts.load('800 200px GeistLocal', 'CONTACT');
+  const c = document.createElement('canvas'); c.width=2400; c.height=500;
+  const ctx=c.getContext('2d'); ctx.font='800 200px GeistLocal'; ctx.letterSpacing=`${spacing}px`; ctx.textBaseline='alphabetic'; ctx.fillStyle='#fff';
+  ctx.fillText('CONTACT',50,380);
+  const img=ctx.getImageData(0,0,c.width,c.height).data;
+  let minX=c.width,maxX=0,minY=c.height,maxY=0;
+  for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const a=img[(y*c.width+x)*4+3];if(a>10){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}}
+  const w=maxX-minX+1,h=maxY-minY+1,cols=Math.round((w/h)*rows);
+  const ns='http://www.w3.org/2000/svg', svg=document.getElementById('svg');
+  svg.innerHTML='';
+  svg.setAttribute('viewBox',`0 0 ${cols*CELL} ${rows*CELL}`);
+  svg.setAttribute('width',cols*CELL); svg.setAttribute('height',rows*CELL);
+  let count=0;
+  for(let r=0;r<rows;r++)for(let q=0;q<cols;q++){
+    let sum=0,n=0;
+    for(let dy=-0.35;dy<=0.351;dy+=0.35)for(let dx=-0.35;dx<=0.351;dx+=0.35){
+      const cx=minX+((q+0.5+dx)/cols)*w, cy=minY+((r+0.5+dy)/rows)*h;
+      const ix=Math.round(cx),iy=Math.round(cy);
+      sum+=(ix>=0&&ix<c.width&&iy>=0&&iy<c.height)?img[(iy*c.width+ix)*4+3]:0;n++;
+    }
+    const cov=sum/n/255; if(cov<threshold)continue;
+    const scale=Math.max(0.32,Math.min(1,0.32+((cov-threshold)/0.58)*0.88));
+    const tier=Math.max(1,Math.min(9,Math.round(scale*9)));
+    const radius=MAX_R*(tier/9), sw=MAX_SW*Math.max(tier/9,0.55);
+    const filled = tier<=solidTier ? true : isFilled(q,r);
+    const g=document.createElementNS(ns,'g'); g.setAttribute('transform',`translate(${(q+0.5)*CELL} ${(r+0.5)*CELL})`);
+    g.setAttribute('class','dot-wordmark__dot'+(filled?' is-filled':''));
+    const ring=document.createElementNS(ns,'circle'); ring.setAttribute('r',radius); ring.setAttribute('fill','none'); ring.setAttribute('stroke','currentColor'); ring.setAttribute('stroke-width',sw); g.appendChild(ring);
+    const disc=document.createElementNS(ns,'circle'); disc.setAttribute('r',radius); disc.setAttribute('fill','currentColor'); disc.setAttribute('class','dot-wordmark__disc'); g.appendChild(disc);
+    svg.appendChild(g); count++;
+  }
+  window.denseInfo = { rows, cols, count };
+  return window.denseInfo;
+};
+</script>
+</body>
+</html>
